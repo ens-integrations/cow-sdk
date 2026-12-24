@@ -29,7 +29,7 @@
     "@cowprotocol/sdk-common": "workspace:*"
   },
   "peerDependencies": {
-    "ethers": "^6.13.7"
+    "ethers": "^6.17.0"
   },
   "devDependencies": {
     "@cowprotocol/typescript-config": "workspace:*",
