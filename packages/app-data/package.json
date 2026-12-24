@@ -50,7 +50,7 @@
     "@cowprotocol/sdk-ethers-v6-adapter": "workspace:*",
     "@cowprotocol/sdk-viem-adapter": "workspace:*",
     "ethers-v5": "npm:ethers@^5.7.2",
-    "ethers-v6": "npm:ethers@^6.13.7",
+    "ethers-v6": "npm:ethers@^6.17.0",
     "viem": "^2.28.4",
     "@types/jest": "^29.5.14",
     "@types/node": "^20.17.31",
