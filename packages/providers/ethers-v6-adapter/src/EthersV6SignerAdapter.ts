@@ -1,5 +1,6 @@
 import { Signer, TypedDataDomain, TypedDataField, TypedDataEncoder, JsonRpcProvider, toBeHex, Provider } from 'ethers'
 import { AbstractSigner, getAddressKey, TransactionParams, TransactionResponse } from '@cowprotocol/sdk-common'
+import { nullIfNameNotFound, throwUnconfiguredName } from './ensErrors'
 
 export class EthersV6SignerAdapter extends AbstractSigner<Provider> {
   private _signer: Signer
@@ -26,7 +27,7 @@ export class EthersV6SignerAdapter extends AbstractSigner<Provider> {
   }
 
   async signTransaction(txParams: TransactionParams): Promise<string> {
-    return await this._signer.signTransaction(this._formatTxParams(txParams))
+    return await this._signer.signTransaction(this._formatTxParams(txParams)).catch(throwUnconfiguredName)
   }
 
   async signTypedData(
@@ -34,11 +35,11 @@ export class EthersV6SignerAdapter extends AbstractSigner<Provider> {
     types: Record<string, TypedDataField[]>,
     value: Record<string, unknown>,
   ): Promise<string> {
-    return await this._signer.signTypedData(domain, types, value)
+    return await this._signer.signTypedData(domain, types, value).catch(throwUnconfiguredName)
   }
 
   async sendTransaction(txParams: TransactionParams): Promise<TransactionResponse> {
-    const tx = await this._signer.sendTransaction(this._formatTxParams(txParams))
+    const tx = await this._signer.sendTransaction(this._formatTxParams(txParams)).catch(throwUnconfiguredName)
     return {
       hash: tx.hash,
       wait: async (confirmations?: number) => {
@@ -78,7 +79,7 @@ export class EthersV6SignerAdapter extends AbstractSigner<Provider> {
     } else {
       formattedTx.value = '0x0'
     }
-    const estimate = await this._signer.provider.estimateGas(formattedTx)
+    const estimate = await this._signer.provider.estimateGas(formattedTx).catch(throwUnconfiguredName)
     return BigInt(estimate.toString())
   }
 
@@ -126,7 +127,7 @@ export class TypedDataVersionedSigner extends EthersV6SignerAdapter {
 
   private async resolveName(name: string): Promise<string> {
     if (this.signer.resolveName) {
-      return (await this.signer.resolveName(name)) ?? ''
+      return (await this.signer.resolveName(name).catch(nullIfNameNotFound)) ?? ''
     }
     return name
   }
@@ -186,7 +187,7 @@ export class IntChainIdTypedDataV4Signer extends EthersV6SignerAdapter {
 
   private async resolveName(name: string): Promise<string> {
     if (this.signer.resolveName) {
-      return (await this.signer.resolveName(name)) ?? ''
+      return (await this.signer.resolveName(name).catch(nullIfNameNotFound)) ?? ''
     }
     return name
   }
