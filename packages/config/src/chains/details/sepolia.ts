@@ -28,8 +28,8 @@ export const sepolia: EvmChainInfo = {
     },
     ensRegistry: { address: '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e' },
     ensUniversalResolver: {
-      address: '0xc8Af999e38273D658BE1b921b88A9Ddf005769cC',
-      blockCreated: 5_317_080,
+      address: '0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe',
+      blockCreated: 8_928_790,
     },
   },
   rpcUrls: {

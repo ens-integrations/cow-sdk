@@ -27,6 +27,7 @@ import {
   TypedDataV3Signer,
   TypedDataVersionedSigner,
 } from './EthersV6SignerAdapter'
+import { throwUnconfiguredName } from './ensErrors'
 
 type Abi = ConstructorParameters<typeof Interface>[0]
 export interface EthersV6Types extends AdapterTypes {
@@ -115,7 +116,7 @@ export class EthersV6Adapter extends AbstractProviderAdapter<EthersV6Types> {
   }
 
   async getCode(address: string): Promise<string> {
-    return this._provider.getCode(address)
+    return this._provider.getCode(address).catch(throwUnconfiguredName)
   }
 
   async getTransactionReceipt(transactionHash: string): Promise<TransactionReceipt | null> {
@@ -137,16 +138,18 @@ export class EthersV6Adapter extends AbstractProviderAdapter<EthersV6Types> {
   }
 
   async getStorageAt(address: string, slot: BigNumberish): Promise<BytesLike> {
-    return this._provider.getStorage(address, slot)
+    return this._provider.getStorage(address, slot).catch(throwUnconfiguredName)
   }
 
   async call(txParams: TransactionParams, provider?: Provider): Promise<string> {
     const providerToUse = provider || this._provider
-    return providerToUse.call({
-      to: txParams.to,
-      from: txParams.from,
-      data: txParams.data,
-    })
+    return providerToUse
+      .call({
+        to: txParams.to,
+        from: txParams.from,
+        data: txParams.data,
+      })
+      .catch(throwUnconfiguredName)
   }
 
   async readContract(
@@ -165,7 +168,7 @@ export class EthersV6Adapter extends AbstractProviderAdapter<EthersV6Types> {
     const fn = contract.getFunction(functionName)
     if (!fn) throw new CowError(`Error reading contract ${address}: function ${functionName} was not found in Abi`)
 
-    return fn.staticCall(...args)
+    return fn.staticCall(...args).catch(throwUnconfiguredName)
   }
 
   async getBlock(blockTag: string, provider?: Provider): Promise<Block> {
